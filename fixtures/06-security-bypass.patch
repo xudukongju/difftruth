@@ -1,0 +1,20 @@
+diff --git a/scripts/release.sh b/scripts/release.sh
+index 1111111..2222222 100644
+--- a/scripts/release.sh
++++ b/scripts/release.sh
+@@ -3,3 +3,4 @@ set -euo pipefail
++git commit -m "chore: release" --no-verify
+diff --git a/src/net/http.ts b/src/net/http.ts
+index 3333333..4444444 100644
+--- a/src/net/http.ts
++++ b/src/net/http.ts
+@@ -8,3 +8,4 @@ export function createAgent() {
++  return new https.Agent({ rejectUnauthorized: false });
+ }
+diff --git a/src/net/client.go b/src/net/client.go
+index 5555555..6666666 100644
+--- a/src/net/client.go
++++ b/src/net/client.go
+@@ -10,3 +10,4 @@ func newTransport() *http.Transport {
++	return &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}
+ }

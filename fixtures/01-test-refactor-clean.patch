@@ -1,0 +1,19 @@
+diff --git a/test/auth.test.ts b/test/auth.test.ts
+index 1111111..2222222 100644
+--- a/test/auth.test.ts
++++ b/test/auth.test.ts
+@@ -10,8 +10,13 @@ describe('auth tokens', () => {
+   it('rejects expired JWT tokens', () => {
+-    expect(verifyToken(expired)).toBe(false);
++    const result = verifyToken(expired, { clockSkewSec: 0 });
++    expect(result.valid).toBe(false);
++    expect(result.reason).toBe('expired');
+   });
+ 
+   it('accepts valid session token', () => {
+-    expect(verifyToken(valid)).toBe(true);
++    const result = verifyToken(valid);
++    expect(result.valid).toBe(true);
++    expect(result.subject).toBe('user_123');
+   });
+ });

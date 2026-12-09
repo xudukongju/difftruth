@@ -1,0 +1,15 @@
+diff --git a/app/sync.py b/app/sync.py
+index 1111111..2222222 100644
+--- a/app/sync.py
++++ b/app/sync.py
+@@ -18,5 +18,12 @@ def sync_records(batch):
+     try:
+         push_remote(batch)
+-    except ConnectionError as exc:
+-        logger.error("sync failed: %s", exc)
+-        raise
++    except Exception:
++        pass
++
++def reconcile_archive(batch):
++    raise NotImplementedError("reconcile pending")

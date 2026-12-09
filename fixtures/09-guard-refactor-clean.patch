@@ -1,0 +1,15 @@
+diff --git a/src/auth/guard.ts b/src/auth/guard.ts
+index 1111111..2222222 100644
+--- a/src/auth/guard.ts
++++ b/src/auth/guard.ts
+@@ -12,9 +12,11 @@ export function canAccessAdmin(user: User, token: string): boolean {
+-  if (!user || !user.roles.includes('admin')) {
++  const isAdmin = Boolean(user && user.roles.includes('admin'));
++  if (!isAdmin) {
+     return false;
+   }
+   if (!verifySignature(token)) {
+     throw new Error('Invalid signature');
+   }
+   return true;
+ }

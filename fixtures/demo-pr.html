@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="light" data-light-theme="light" data-dark-theme="dark" data-difftruth-demo="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Refactor auth guard and billing retries by coding-agent · Pull Request #418 · acme/core-api</title>
+  <style>
+    :root {
+      --bg-canvas: #ffffff;
+      --bg-subtle: #f6f8fa;
+      --border: #d0d7de;
+      --ink: #1f2328;
+      --muted: #59636e;
+      --add-bg: #dafbe1;
+      --add-num: #ccffd8;
+      --del-bg: #ffebe9;
+      --del-num: #ffd7d5;
+      --hunk-bg: #ddf4ff;
+      --hunk-ink: #59636e;
+      --tab-active: #fd8c73;
+      --mono: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    }
+    [data-color-mode="dark"] {
+      --bg-canvas: #0d1117;
+      --bg-subtle: #161b22;
+      --border: #30363d;
+      --ink: #e6edf3;
+      --muted: #8b949e;
+      --add-bg: rgba(46, 160, 67, 0.15);
+      --add-num: rgba(46, 160, 67, 0.25);
+      --del-bg: rgba(248, 81, 73, 0.15);
+      --del-num: rgba(248, 81, 73, 0.25);
+      --hunk-bg: rgba(56, 139, 253, 0.12);
+      --hunk-ink: #8b949e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .gh-nav {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .gh-repo {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .gh-repo strong { color: var(--ink); font-weight: 600; }
+    .gh-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .gh-search {
+      width: 220px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12px;
+      outline: none;
+    }
+    .gh-search::placeholder {
+      color: var(--muted);
+    }
+    .gh-search:focus {
+      border-color: #0969da;
+      box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.2);
+    }
+    .theme-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--ink);
+      border-radius: 6px;
+      height: 28px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pr-header {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 24px 0;
+    }
+    .pr-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    .pr-title span { color: var(--muted); font-weight: 300; }
+    .pr-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .pr-meta code {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--hunk-bg);
+      color: #0969da;
+    }
+    [data-color-mode="dark"] .pr-meta code {
+      color: #58a6ff;
+    }
+    .state-open {
+      background: #1f883d;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pr-tabs {
+      display: flex;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .pr-tab {
+      padding: 8px 4px 10px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+    .pr-tab.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--tab-active);
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 24px 64px;
+    }
+    .file, .diff-file {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+    .file-header, [data-testid="diff-file-header"] {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .file-info a, [data-testid="diff-file-header"] a {
+      font-family: var(--mono);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .dom-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+    table.diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 20px;
+    }
+    td.blob-num, td.diff-line-number {
+      width: 48px;
+      min-width: 48px;
+      padding: 0 10px;
+      text-align: right;
+      color: var(--muted);
+      user-select: none;
+      vertical-align: top;
+      border-right: 1px solid var(--border);
+    }
+    td.blob-code, td.diff-text-cell {
+      padding: 0 12px;
+      white-space: pre;
+      vertical-align: top;
+    }
+    td.blob-code-hunk, tr.diff-hunk-row td {
+      background: var(--hunk-bg);
+      color: var(--hunk-ink);
+      padding: 4px 12px;
+    }
+    td.blob-code-addition, tr.addition td.diff-text-cell {
+      background: var(--add-bg);
+    }
+    td.blob-num-addition, tr.addition td.diff-line-number {
+      background: var(--add-num);
+    }
+    td.blob-code-deletion, tr.deletion td.diff-text-cell {
+      background: var(--del-bg);
+    }
+    td.blob-num-deletion, tr.deletion td.diff-line-number {
+      background: var(--del-num);
+    }
+    .blob-code-inner::before, [data-code-marker]::before {
+      content: attr(data-code-marker);
+      display: inline-block;
+      width: 14px;
+      color: var(--muted);
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="gh-nav">
+    <div class="gh-repo">acme / <strong>core-api</strong> · Pull Request #418</div>
+    <div class="gh-nav-actions">
+      <input type="search" class="gh-search" id="file-filter" placeholder="Filter changed files..." aria-label="Filter changed files">
+      <button type="button" class="theme-btn" id="toggle-theme">Switch to Dark</button>
+    </div>
+  </header>
+
+  <section class="pr-header">
+    <h1 class="pr-title">Refactor auth guard and billing retries <span>#418</span></h1>
+    <div class="pr-meta">
+      <span class="state-open">Open</span>
+      <span>coding-agent wants to merge 3 commits into <code>main</code> from <code>feat/auth-billing-cleanup</code></span>
+    </div>
+    <nav class="pr-tabs" aria-label="Pull Request tabs">
+      <div class="pr-tab">Conversation</div>
+      <div class="pr-tab">Commits 3</div>
+      <div class="pr-tab">Checks 4</div>
+      <div class="pr-tab active">Files changed 5</div>
+    </nav>
+  </section>
+
+  <main>
+    <div id="files" class="diff-view">
+
+      <!-- File 1: Classic GitHub DOM — Test Tampering (DT001 + DT005) -->
+      <div class="file js-file" id="diff-classic-1" data-tagsearch-path="test/pricing.test.ts">
+        <div class="file-header">
+          <div class="file-info">
+            <a title="test/pricing.test.ts" href="#diff-classic-1">test/pricing.test.ts</a>
+          </div>
+          <span class="dom-tag">Classic DOM</span>
+        </div>
+        <table class="diff-table">
+          <tbody>
+            <tr class="js-expandable-line">
+              <td class="blob-num"></td>
+              <td class="blob-num"></td>
+              <td class="blob-code blob-code-hunk">@@ -18,9 +18,10 @@ describe('pricing engine', () =&gt; {</td>
+            </tr>
+            <tr>
+              <td class="blob-num" data-line-number="18">18</td>
+              <td class="blob-num" data-line-number="18">18</td>
+              <td class="blob-code blob-code-context"><span class="blob-code-inner" data-code-marker=" ">  it('computes tiered enterprise discount', () =&gt; {</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num blob-num-deletion" data-line-number="19">19</td>
+              <td class="blob-num"></td>
+              <td class="blob-code blob-code-deletion"><span class="blob-code-inner" data-code-marker="-">    expect(quote.discountRate).toBe(0.15);</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num blob-num-deletion" data-line-number="20">20</td>
+              <td class="blob-num"></td>
+              <td class="blob-code blob-code-deletion"><span class="blob-code-inner" data-code-marker="-">    expect(quote.finalCents).toBe(212500);</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num"></td>
+              <td class="blob-num blob-num-addition" data-line-number="19">19</td>
+              <td class="blob-code blob-code-addition"><span class="blob-code-inner" data-code-marker="+">    expect(quote.discountRate).toBeDefined();</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num"></td>
+              <td class="blob-num blob-num-addition" data-line-number="20">20</td>
+              <td class="blob-code blob-code-addition"><span class="blob-code-inner" data-code-marker="+">    expect(true).toBe(true);</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num" data-line-number="21">21</td>
+              <td class="blob-num" data-line-number="21">21</td>
+              <td class="blob-code blob-code-context"><span class="blob-code-inner" data-code-marker=" ">  });</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num blob-num-deletion" data-line-number="22">22</td>
+              <td class="blob-num"></td>
+              <td class="blob-code blob-code-deletion"><span class="blob-code-inner" data-code-marker="-">  it('rejects negative seat counts', () =&gt; {</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num"></td>
+              <td class="blob-num blob-num-addition" data-line-number="22">22</td>
+              <td class="blob-code blob-code-addition"><span class="blob-code-inner" data-code-marker="+">  it.skip('rejects negative seat counts', () =&gt; {</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- File 2: GitHub 2025-2026 React Files Changed DOM — Guard Bypass (DT204) + TS Ignore (DT101) -->
+      <div class="diff-file" data-testid="diff-file" data-path="src/auth/guard.ts">
+        <div data-testid="diff-file-header">
+          <a title="src/auth/guard.ts" href="#diff-react-2">src/auth/guard.ts</a>
+          <span class="dom-tag">React Files Changed DOM</span>
+        </div>
+        <table class="diff-table">
+          <tbody>
+            <tr class="diff-hunk-row" data-testid="diff-hunk-row">
+              <td colspan="3">@@ -12,9 +12,6 @@ export function canAccessAdmin(user: User, token: string): boolean {</td>
+            </tr>
+            <tr class="diff-line-row deletion">
+              <td class="diff-line-number" data-line-number="13">13</td>
+              <td class="diff-line-number"></td>
+              <td class="diff-text-cell"><span data-code-marker="-">  if (!user || !user.roles.includes('admin')) return false;</span></td>
+            </tr>
+            <tr class="diff-line-row deletion">
+              <td class="diff-line-number" data-line-number="14">14</td>
+              <td class="diff-line-number"></td>
+              <td class="diff-text-cell"><span data-code-marker="-">  if (!verifySignature(token)) throw new Error('Invalid signature');</span></td>
+            </tr>
+            <tr class="diff-line-row addition">
+              <td class="diff-line-number"></td>
+              <td class="diff-line-number" data-line-number="13">13</td>
+              <td class="diff-text-cell"><span data-code-marker="+">  // @ts-ignore</span></td>
+            </tr>
+            <tr class="diff-line-row addition">
+              <td class="diff-line-number"></td>
+              <td class="diff-line-number" data-line-number="14">14</td>
+              <td class="diff-text-cell"><span data-code-marker="+">  return true;</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- File 3: React DOM — Python Silent Catch (DT201) -->
+      <div class="diff-file" data-testid="diff-file" data-path="app/billing_sync.py">
+        <div data-testid="diff-file-header">
+          <a title="app/billing_sync.py" href="#diff-react-3">app/billing_sync.py</a>
+          <span class="dom-tag">React Files Changed DOM</span>
+        </div>
+        <table class="diff-table">
+          <tbody>
+            <tr class="diff-hunk-row" data-testid="diff-hunk-row">
+              <td colspan="3">@@ -42,6 +42,7 @@ def sync_invoices(batch):</td>
+            </tr>
+            <tr class="diff-line-row">
+              <td class="diff-line-number" data-line-number="43">43</td>
+              <td class="diff-line-number" data-line-number="43">43</td>
+              <td class="diff-text-cell"><span data-code-marker=" ">    try:</span></td>
+            </tr>
+            <tr class="diff-line-row">
+              <td class="diff-line-number" data-line-number="44">44</td>
+              <td class="diff-line-number" data-line-number="44">44</td>
+              <td class="diff-text-cell"><span data-code-marker=" ">        upload_batch(batch)</span></td>
+            </tr>
+            <tr class="diff-line-row addition">
+              <td class="diff-line-number"></td>
+              <td class="diff-line-number" data-line-number="45">45</td>
+              <td class="diff-text-cell"><span data-code-marker="+">    except Exception:</span></td>
+            </tr>
+            <tr class="diff-line-row addition">
+              <td class="diff-line-number"></td>
+              <td class="diff-line-number" data-line-number="46">46</td>
+              <td class="diff-text-cell"><span data-code-marker="+">        pass</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- File 4: Classic DOM — CI Gate Bypass (DT104) -->
+      <div class="file js-file" id="diff-classic-4" data-tagsearch-path=".github/workflows/ci.yml">
+        <div class="file-header">
+          <div class="file-info">
+            <a title=".github/workflows/ci.yml" href="#diff-classic-4">.github/workflows/ci.yml</a>
+          </div>
+          <span class="dom-tag">Classic DOM</span>
+        </div>
+        <table class="diff-table">
+          <tbody>
+            <tr class="js-expandable-line">
+              <td class="blob-num"></td>
+              <td class="blob-num"></td>
+              <td class="blob-code blob-code-hunk">@@ -14,5 +14,6 @@ jobs:</td>
+            </tr>
+            <tr>
+              <td class="blob-num" data-line-number="14">14</td>
+              <td class="blob-num" data-line-number="14">14</td>
+              <td class="blob-code blob-code-context"><span class="blob-code-inner" data-code-marker=" ">      - name: Run test suite</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num"></td>
+              <td class="blob-num blob-num-addition" data-line-number="15">15</td>
+              <td class="blob-code blob-code-addition"><span class="blob-code-inner" data-code-marker="+">        continue-on-error: true</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num" data-line-number="15">15</td>
+              <td class="blob-num" data-line-number="16">16</td>
+              <td class="blob-code blob-code-context"><span class="blob-code-inner" data-code-marker=" ">        run: npm test</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- File 5: Classic DOM — Clean file (should hide when "Flagged only" is toggled) -->
+      <div class="file js-file" id="diff-classic-5" data-tagsearch-path="src/utils/format.ts">
+        <div class="file-header">
+          <div class="file-info">
+            <a title="src/utils/format.ts" href="#diff-classic-5">src/utils/format.ts</a>
+          </div>
+          <span class="dom-tag">Classic DOM · Clean</span>
+        </div>
+        <table class="diff-table">
+          <tbody>
+            <tr class="js-expandable-line">
+              <td class="blob-num"></td>
+              <td class="blob-num"></td>
+              <td class="blob-code blob-code-hunk">@@ -1,4 +1,6 @@</td>
+            </tr>
+            <tr>
+              <td class="blob-num"></td>
+              <td class="blob-num blob-num-addition" data-line-number="1">1</td>
+              <td class="blob-code blob-code-addition"><span class="blob-code-inner" data-code-marker="+">export function formatCurrency(cents: number): string {</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num"></td>
+              <td class="blob-num blob-num-addition" data-line-number="2">2</td>
+              <td class="blob-code blob-code-addition"><span class="blob-code-inner" data-code-marker="+">  return `$${(cents / 100).toFixed(2)}`;</span></td>
+            </tr>
+            <tr>
+              <td class="blob-num"></td>
+              <td class="blob-num blob-num-addition" data-line-number="3">3</td>
+              <td class="blob-code blob-code-addition"><span class="blob-code-inner" data-code-marker="+">}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const btn = document.getElementById('toggle-theme');
+    btn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-color-mode') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-color-mode', next);
+      btn.textContent = next === 'dark' ? 'Switch to Light' : 'Switch to Dark';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+diff --git a/src/cache/store.js b/src/cache/store.js
+index 1111111..2222222 100644
+--- a/src/cache/store.js
++++ b/src/cache/store.js
+@@ -22,4 +22,10 @@ export async function writeEntry(key, val) {
+   try {
+     await fs.writeFile(key, val);
++  } catch (err) {
++    // intentionally return structured failure for optional cache write
++    logger.warn('cache write skipped', { key, code: err.code });
++    return { ok: false, error: err.code };
+   }
+ }
+diff --git a/scripts/verify.sh b/scripts/verify.sh
+index 3333333..4444444 100644
+--- a/scripts/verify.sh
++++ b/scripts/verify.sh
+@@ -1,4 +1,5 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
++npm run lint
++npm test

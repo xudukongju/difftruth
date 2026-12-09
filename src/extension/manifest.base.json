@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "difftruth",
+  "version": "0.1.0",
+  "description": "Zero-API-key, 100% local static-forensics X-Ray for GitHub PRs: flags test tampering, gate bypasses, silent error swallowing, and hidden Unicode.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "difftruth — Local PR Integrity X-Ray",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*/*/pull/*",
+        "https://github.com/*/*/commit/*",
+        "https://github.com/*/*/compare/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

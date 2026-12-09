@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>difftruth</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="head">
+      <div class="title-row">
+        <span class="brand">difftruth</span>
+        <span class="ver" id="dt-version">v0.1.0</span>
+      </div>
+      <p class="sub">Local deterministic static forensics for GitHub PRs.</p>
+    </header>
+
+    <section class="card">
+      <div class="stat-row">
+        <span class="label">Execution</span>
+        <span class="val">100% local · zero network calls</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">Ruleset</span>
+        <span class="val">18 deterministic rules (4 categories)</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">Shortcuts</span>
+        <span class="val"><code>[</code> / <code>]</code> jump between findings</span>
+      </div>
+    </section>
+
+    <section class="cats" id="dt-categories"></section>
+
+    <footer class="foot">
+      <div class="cli-hint">Terminal &amp; Hook CLI: <code>npx difftruth</code></div>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

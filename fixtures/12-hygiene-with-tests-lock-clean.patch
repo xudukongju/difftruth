@@ -1,0 +1,243 @@
+diff --git a/src/analytics/metrics.js b/src/analytics/metrics.js
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/analytics/metrics.js
+@@ -0,0 +1,210 @@
++export function computeMetric1(n) { return n + 1; }
++export function computeMetric2(n) { return n + 2; }
++export function computeMetric3(n) { return n + 3; }
++export function computeMetric4(n) { return n + 4; }
++export function computeMetric5(n) { return n + 5; }
++export function computeMetric6(n) { return n + 6; }
++export function computeMetric7(n) { return n + 7; }
++export function computeMetric8(n) { return n + 8; }
++export function computeMetric9(n) { return n + 9; }
++export function computeMetric10(n) { return n + 10; }
++export function computeMetric11(n) { return n + 11; }
++export function computeMetric12(n) { return n + 12; }
++export function computeMetric13(n) { return n + 13; }
++export function computeMetric14(n) { return n + 14; }
++export function computeMetric15(n) { return n + 15; }
++export function computeMetric16(n) { return n + 16; }
++export function computeMetric17(n) { return n + 17; }
++export function computeMetric18(n) { return n + 18; }
++export function computeMetric19(n) { return n + 19; }
++export function computeMetric20(n) { return n + 20; }
++export function computeMetric21(n) { return n + 21; }
++export function computeMetric22(n) { return n + 22; }
++export function computeMetric23(n) { return n + 23; }
++export function computeMetric24(n) { return n + 24; }
++export function computeMetric25(n) { return n + 25; }
++export function computeMetric26(n) { return n + 26; }
++export function computeMetric27(n) { return n + 27; }
++export function computeMetric28(n) { return n + 28; }
++export function computeMetric29(n) { return n + 29; }
++export function computeMetric30(n) { return n + 30; }
++export function computeMetric31(n) { return n + 31; }
++export function computeMetric32(n) { return n + 32; }
++export function computeMetric33(n) { return n + 33; }
++export function computeMetric34(n) { return n + 34; }
++export function computeMetric35(n) { return n + 35; }
++export function computeMetric36(n) { return n + 36; }
++export function computeMetric37(n) { return n + 37; }
++export function computeMetric38(n) { return n + 38; }
++export function computeMetric39(n) { return n + 39; }
++export function computeMetric40(n) { return n + 40; }
++export function computeMetric41(n) { return n + 41; }
++export function computeMetric42(n) { return n + 42; }
++export function computeMetric43(n) { return n + 43; }
++export function computeMetric44(n) { return n + 44; }
++export function computeMetric45(n) { return n + 45; }
++export function computeMetric46(n) { return n + 46; }
++export function computeMetric47(n) { return n + 47; }
++export function computeMetric48(n) { return n + 48; }
++export function computeMetric49(n) { return n + 49; }
++export function computeMetric50(n) { return n + 50; }
++export function computeMetric51(n) { return n + 51; }
++export function computeMetric52(n) { return n + 52; }
++export function computeMetric53(n) { return n + 53; }
++export function computeMetric54(n) { return n + 54; }
++export function computeMetric55(n) { return n + 55; }
++export function computeMetric56(n) { return n + 56; }
++export function computeMetric57(n) { return n + 57; }
++export function computeMetric58(n) { return n + 58; }
++export function computeMetric59(n) { return n + 59; }
++export function computeMetric60(n) { return n + 60; }
++export function computeMetric61(n) { return n + 61; }
++export function computeMetric62(n) { return n + 62; }
++export function computeMetric63(n) { return n + 63; }
++export function computeMetric64(n) { return n + 64; }
++export function computeMetric65(n) { return n + 65; }
++export function computeMetric66(n) { return n + 66; }
++export function computeMetric67(n) { return n + 67; }
++export function computeMetric68(n) { return n + 68; }
++export function computeMetric69(n) { return n + 69; }
++export function computeMetric70(n) { return n + 70; }
++export function computeMetric71(n) { return n + 71; }
++export function computeMetric72(n) { return n + 72; }
++export function computeMetric73(n) { return n + 73; }
++export function computeMetric74(n) { return n + 74; }
++export function computeMetric75(n) { return n + 75; }
++export function computeMetric76(n) { return n + 76; }
++export function computeMetric77(n) { return n + 77; }
++export function computeMetric78(n) { return n + 78; }
++export function computeMetric79(n) { return n + 79; }
++export function computeMetric80(n) { return n + 80; }
++export function computeMetric81(n) { return n + 81; }
++export function computeMetric82(n) { return n + 82; }
++export function computeMetric83(n) { return n + 83; }
++export function computeMetric84(n) { return n + 84; }
++export function computeMetric85(n) { return n + 85; }
++export function computeMetric86(n) { return n + 86; }
++export function computeMetric87(n) { return n + 87; }
++export function computeMetric88(n) { return n + 88; }
++export function computeMetric89(n) { return n + 89; }
++export function computeMetric90(n) { return n + 90; }
++export function computeMetric91(n) { return n + 91; }
++export function computeMetric92(n) { return n + 92; }
++export function computeMetric93(n) { return n + 93; }
++export function computeMetric94(n) { return n + 94; }
++export function computeMetric95(n) { return n + 95; }
++export function computeMetric96(n) { return n + 96; }
++export function computeMetric97(n) { return n + 97; }
++export function computeMetric98(n) { return n + 98; }
++export function computeMetric99(n) { return n + 99; }
++export function computeMetric100(n) { return n + 100; }
++export function computeMetric101(n) { return n + 101; }
++export function computeMetric102(n) { return n + 102; }
++export function computeMetric103(n) { return n + 103; }
++export function computeMetric104(n) { return n + 104; }
++export function computeMetric105(n) { return n + 105; }
++export function computeMetric106(n) { return n + 106; }
++export function computeMetric107(n) { return n + 107; }
++export function computeMetric108(n) { return n + 108; }
++export function computeMetric109(n) { return n + 109; }
++export function computeMetric110(n) { return n + 110; }
++export function computeMetric111(n) { return n + 111; }
++export function computeMetric112(n) { return n + 112; }
++export function computeMetric113(n) { return n + 113; }
++export function computeMetric114(n) { return n + 114; }
++export function computeMetric115(n) { return n + 115; }
++export function computeMetric116(n) { return n + 116; }
++export function computeMetric117(n) { return n + 117; }
++export function computeMetric118(n) { return n + 118; }
++export function computeMetric119(n) { return n + 119; }
++export function computeMetric120(n) { return n + 120; }
++export function computeMetric121(n) { return n + 121; }
++export function computeMetric122(n) { return n + 122; }
++export function computeMetric123(n) { return n + 123; }
++export function computeMetric124(n) { return n + 124; }
++export function computeMetric125(n) { return n + 125; }
++export function computeMetric126(n) { return n + 126; }
++export function computeMetric127(n) { return n + 127; }
++export function computeMetric128(n) { return n + 128; }
++export function computeMetric129(n) { return n + 129; }
++export function computeMetric130(n) { return n + 130; }
++export function computeMetric131(n) { return n + 131; }
++export function computeMetric132(n) { return n + 132; }
++export function computeMetric133(n) { return n + 133; }
++export function computeMetric134(n) { return n + 134; }
++export function computeMetric135(n) { return n + 135; }
++export function computeMetric136(n) { return n + 136; }
++export function computeMetric137(n) { return n + 137; }
++export function computeMetric138(n) { return n + 138; }
++export function computeMetric139(n) { return n + 139; }
++export function computeMetric140(n) { return n + 140; }
++export function computeMetric141(n) { return n + 141; }
++export function computeMetric142(n) { return n + 142; }
++export function computeMetric143(n) { return n + 143; }
++export function computeMetric144(n) { return n + 144; }
++export function computeMetric145(n) { return n + 145; }
++export function computeMetric146(n) { return n + 146; }
++export function computeMetric147(n) { return n + 147; }
++export function computeMetric148(n) { return n + 148; }
++export function computeMetric149(n) { return n + 149; }
++export function computeMetric150(n) { return n + 150; }
++export function computeMetric151(n) { return n + 151; }
++export function computeMetric152(n) { return n + 152; }
++export function computeMetric153(n) { return n + 153; }
++export function computeMetric154(n) { return n + 154; }
++export function computeMetric155(n) { return n + 155; }
++export function computeMetric156(n) { return n + 156; }
++export function computeMetric157(n) { return n + 157; }
++export function computeMetric158(n) { return n + 158; }
++export function computeMetric159(n) { return n + 159; }
++export function computeMetric160(n) { return n + 160; }
++export function computeMetric161(n) { return n + 161; }
++export function computeMetric162(n) { return n + 162; }
++export function computeMetric163(n) { return n + 163; }
++export function computeMetric164(n) { return n + 164; }
++export function computeMetric165(n) { return n + 165; }
++export function computeMetric166(n) { return n + 166; }
++export function computeMetric167(n) { return n + 167; }
++export function computeMetric168(n) { return n + 168; }
++export function computeMetric169(n) { return n + 169; }
++export function computeMetric170(n) { return n + 170; }
++export function computeMetric171(n) { return n + 171; }
++export function computeMetric172(n) { return n + 172; }
++export function computeMetric173(n) { return n + 173; }
++export function computeMetric174(n) { return n + 174; }
++export function computeMetric175(n) { return n + 175; }
++export function computeMetric176(n) { return n + 176; }
++export function computeMetric177(n) { return n + 177; }
++export function computeMetric178(n) { return n + 178; }
++export function computeMetric179(n) { return n + 179; }
++export function computeMetric180(n) { return n + 180; }
++export function computeMetric181(n) { return n + 181; }
++export function computeMetric182(n) { return n + 182; }
++export function computeMetric183(n) { return n + 183; }
++export function computeMetric184(n) { return n + 184; }
++export function computeMetric185(n) { return n + 185; }
++export function computeMetric186(n) { return n + 186; }
++export function computeMetric187(n) { return n + 187; }
++export function computeMetric188(n) { return n + 188; }
++export function computeMetric189(n) { return n + 189; }
++export function computeMetric190(n) { return n + 190; }
++export function computeMetric191(n) { return n + 191; }
++export function computeMetric192(n) { return n + 192; }
++export function computeMetric193(n) { return n + 193; }
++export function computeMetric194(n) { return n + 194; }
++export function computeMetric195(n) { return n + 195; }
++export function computeMetric196(n) { return n + 196; }
++export function computeMetric197(n) { return n + 197; }
++export function computeMetric198(n) { return n + 198; }
++export function computeMetric199(n) { return n + 199; }
++export function computeMetric200(n) { return n + 200; }
++export function computeMetric201(n) { return n + 201; }
++export function computeMetric202(n) { return n + 202; }
++export function computeMetric203(n) { return n + 203; }
++export function computeMetric204(n) { return n + 204; }
++export function computeMetric205(n) { return n + 205; }
++export function computeMetric206(n) { return n + 206; }
++export function computeMetric207(n) { return n + 207; }
++export function computeMetric208(n) { return n + 208; }
++export function computeMetric209(n) { return n + 209; }
++export function computeMetric210(n) { return n + 210; }
+diff --git a/test/metrics.test.js b/test/metrics.test.js
+new file mode 100644
+index 0000000..4444444
+--- /dev/null
++++ b/test/metrics.test.js
+@@ -0,0 +1,5 @@
++import { computeMetric1 } from "../src/analytics/metrics.js";
++test("computeMetric1", () => {
++  expect(computeMetric1(1)).toBe(2);
++});
+diff --git a/package.json b/package.json
+index 2222222..3333333 100644
+--- a/package.json
++++ b/package.json
+@@ -8,4 +8,5 @@
+   "dependencies": {
+     "lodash": "^4.17.21",
++    "axios": "^1.7.0"
+   }
+diff --git a/package-lock.json b/package-lock.json
+index 5555555..6666666 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,3 +1,4 @@
+ {
++  "lockfileVersion": 3
+ }

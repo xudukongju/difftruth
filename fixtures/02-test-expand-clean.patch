@@ -1,0 +1,19 @@
+diff --git a/test/orders.test.js b/test/orders.test.js
+index 2345678..3456789 100644
+--- a/test/orders.test.js
++++ b/test/orders.test.js
+@@ -12,7 +12,15 @@ describe('orders', () => {
+   it('calculates total with tax', () => {
+     const total = calcTotal(items);
+-    expect(total.grand).toBe(108);
++    expect(total.subtotal).toBe(100);
++    expect(total.tax).toBe(8);
++    expect(total.grand).toBe(108);
++  });
++
++  it('applies zero tax to exempt items', () => {
++    const total = calcTotal([{ price: 50, taxExempt: true }]);
++    expect(total.tax).toBe(0);
++    expect(total.grand).toBe(50);
+   });
+ });

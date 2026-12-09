@@ -1,0 +1,13 @@
+diff --git a/test/pricing.test.ts b/test/pricing.test.ts
+index aaa1111..bbb2222 100644
+--- a/test/pricing.test.ts
++++ b/test/pricing.test.ts
+@@ -20,5 +20,7 @@ describe('pricing engine', () => {
+   it('computes tiered discount', () => {
+     const quote = computeQuote({ seats: 25, plan: 'pro' });
+-    expect(quote.discountRate).toBeDefined();
++    expect(quote.discountRate).toBe(0.15);
++    expect(quote.finalCents).toStrictEqual(212500);
++    expect(quote.currency).toBe('USD');
+   });
+ });

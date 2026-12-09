@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Build browser extensions (Chrome/Edge & Firefox MV3)
+        run: npm run build:ext
+      - name: Pack deterministic extension archives
+        run: npm run pack:ext
+      - name: Run full test suite
+        run: npm test
+      - name: CLI smoke check
+        run: node ./bin/difftruth.mjs --help
+      - name: Verify npm tarball contents
+        run: npm pack --dry-run

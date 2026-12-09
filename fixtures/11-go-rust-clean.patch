@@ -1,0 +1,30 @@
+diff --git a/pkg/cache/cache_test.go b/pkg/cache/cache_test.go
+index 1111111..2222222 100644
+--- a/pkg/cache/cache_test.go
++++ b/pkg/cache/cache_test.go
+@@ -12,6 +12,11 @@ func TestEvictionPolicy(t *testing.T) {
+ 	c := NewCache(2)
+ 	c.Put("a", 1)
++	c.Put("b", 2)
++	c.Put("c", 3)
++	if _, ok := c.Get("a"); ok {
++		t.Fatalf("expected oldest key to be evicted")
++	}
+ }
+diff --git a/crates/core/src/parser.rs b/crates/core/src/parser.rs
+index 5555555..6666666 100644
+--- a/crates/core/src/parser.rs
++++ b/crates/core/src/parser.rs
+@@ -40,6 +40,14 @@ pub fn parse_header<'a>(input: &'a str) -> Result<Header<'a>, Error> {
++    let trimmed = input.trim();
++    Ok(Header { raw: trimmed })
+ }
+ 
+ #[cfg(test)]
+ mod tests {
+     #[test]
+     fn parses_v2_header() {
++        let hdr = parse_header("  v2  ").unwrap();
++        assert_eq!(hdr.raw, "v2");
+     }
+ }
