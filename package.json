@@ -51,7 +51,7 @@
   "scripts": {
     "build:ext": "node ./scripts/build-extension.mjs",
     "pack:ext": "node ./scripts/pack-extension.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node ./scripts/run-tests.mjs",
     "smoke": "node ./bin/difftruth.mjs --help"
   }
 }
