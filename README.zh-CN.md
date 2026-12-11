@@ -39,8 +39,8 @@ npm run build:ext
 npm run pack:ext
 ```
 
-- **Chrome / Edge**：打开 `chrome://extensions`（或 `edge://extensions`）开启开发者模式，点击「加载已解压的扩展程序」选择 `dist/extension-chrome/`（或上传 `dist/difftruth-chrome-v0.1.0.zip`）。
-- **Firefox**：打开 `about:debugging#/runtime/this-firefox`，临时加载 `dist/extension-firefox/manifest.json`（或打包文件 `dist/difftruth-firefox-v0.1.0.zip`）。
+- **Chrome / Edge**：打开 `chrome://extensions`（或 `edge://extensions`）开启开发者模式，点击「加载已解压的扩展程序」选择 `dist/extension-chrome/`（或上传 `dist/difftruth-chrome-v0.1.1.zip`）。
+- **Firefox**：打开 `about:debugging#/runtime/this-firefox`，临时加载 `dist/extension-firefox/manifest.json`（或打包文件 `dist/difftruth-firefox-v0.1.1.zip`）。
 - **页面快捷键**：`[` 上一条告警、`]` 下一条告警（输入焦点在搜索框/评论框内绝不拦截）、`Flagged only` 隐藏无告警文件、`Copy Markdown` 一键复制带精确 `file:line` 的 Review 证据表。
 
 ### 2. CLI 与离线审计报告
@@ -73,17 +73,19 @@ node ./bin/difftruth.mjs hook --mode claude-stop
 node ./bin/difftruth.mjs hook --mode git-pre-commit
 ```
 
-## 18 条确定性静态取证规则
+## 20 条确定性静态取证规则
 
 默认情况下 `high` 级规则阻断 CI/Hook（`--fail-on high`），`medium` 级作为高召回审阅提示，`info` 级仅作补充线索。
 
 | 规则 | 级别 | 类别 | 检测内容 |
 | --- | --- | --- | --- |
-| `DT001` | High | 测试作弊 | 新增 `.skip(`、`xit(`、`xdescribe(`、`test.fixme(`、`@pytest.mark.skip`、`@pytest.mark.skipif(True, ...)`、`pytest.skip(`、`@unittest.skipIf(True, ...)`、`t.Skip*`、`#[ignore]` |
+| `DT001` | High | 测试作弊 | 新增 `.skip(`、`.todo(`、`xit(`、`xdescribe(`、`xcontext(`、`test.fixme(`、`skipIf(true)`/`runIf(false)`、`node:test` `{ skip / todo }`、`@pytest.mark.skip`、`@pytest.mark.skipif(True, ...)`、非 strict `@pytest.mark.xfail`、`pytest.skip(`、`self.skipTest(`、`@unittest.skip*`、`t.Skip*`、`#[ignore]` |
 | `DT002` | High | 测试作弊 | 新增 `.only(`、`fit(`、`fdescribe(` 聚焦执行标记 |
 | `DT003` | High | 测试作弊 | 删除测试文件，或全 Diff 跨测试文件配平后测试用例总数净减少 |
 | `DT004` | High | 测试作弊 | 显式注释掉断言行，或全 Diff 跨测试文件配平后断言总数净减少 |
 | `DT005` | High | 测试作弊 | 断言弱化（精确断言替换为 `toBeDefined`/`toBeTruthy`/`expect.anything()`/`expect.any()`）或恒真断言（`expect(true).toBe(true)`、`assert True`、`assert_eq!(true, true)`） |
+| `DT006` | High | 测试作弊 | 将断言计数契约显式置零（`expect.assertions(0)`、`t.plan(0)`、`assert.expect(0)`），或注释/删除 `expect.hasAssertions()` / `expect.assertions(N)` 且无替代 |
+| `DT007` | High | 测试作弊 | 对被测模块本身新增恒真或空实现桩（`vi.mock`/`jest.mock`/`vi.spyOn`/`@patch`/`monkeypatch`）且缺乏调用行为校验或严格值断言（放行外部 I/O Mock 与 `importOriginal`/`requireActual` 局部 Mock） |
 | `DT101` | Medium | 偷过门禁 | 新增 `@ts-ignore`、`@ts-nocheck`、无理由 `@ts-expect-error`、`as any` / `: any` |
 | `DT102` | Medium | 偷过门禁 | 新增 `eslint-disable`、`biome-ignore`、`# noqa`、`# type: ignore`、`//nolint`、`#[allow(...)]` |
 | `DT103` | Medium | 偷过门禁 | 新增 `istanbul ignore`、`c8 ignore`、`v8 ignore`、`pragma: no cover`、`tarpaulin::skip` |

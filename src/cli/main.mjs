@@ -8,6 +8,7 @@ import { runHookMode } from './hook.mjs';
 import { generateHtmlReport } from './report-html.mjs';
 
 export const MAX_INPUT_BYTES = 16 * 1024 * 1024;
+const RULE_COUNT = Object.keys(RULES_CATALOG).length;
 
 const HELP_TEXT = `difftruth v${DIFFTRUTH_VERSION} — Zero-API-key deterministic static forensics for diffs & GitHub PRs
 
@@ -15,7 +16,7 @@ Usage:
   difftruth [check] [options]        Analyze git diff or unified patch file
   difftruth hook [options]           Gate Claude Code / Codex hooks or git pre-commit
   difftruth report [options]         Generate offline, zero-script, redacted HTML audit report
-  difftruth rules                    List all 18 built-in deterministic rules
+  difftruth rules                    List all ${RULE_COUNT} built-in deterministic rules
 
 Diff sources:
   --staged                           Inspect staged changes (git diff --cached)
@@ -131,7 +132,7 @@ function loadDiffSource(opts, io) {
 }
 
 function formatRulesTable() {
-  const lines = [`difftruth v${DIFFTRUTH_VERSION} — 18 Deterministic Rules`, ''];
+  const lines = [`difftruth v${DIFFTRUTH_VERSION} — ${RULE_COUNT} Deterministic Rules`, ''];
   for (const rule of Object.values(RULES_CATALOG)) {
     const sev = rule.severity.toUpperCase().padEnd(6);
     const cat = (CATEGORY_LABELS[rule.category] || rule.category).padEnd(18);

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "difftruth",
-  "version": "0.1.0",
-  "description": "Zero-API-key, 100% local static-forensics X-Ray for GitHub PRs: flags test tampering, gate bypasses, silent error swallowing, and hidden Unicode.",
+  "version": "0.1.1",
+  "description": "100% local, zero-API-key GitHub PR X-Ray: flags test tampering, gate bypasses, silent error swallowing, and hidden Unicode.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",

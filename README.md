@@ -38,8 +38,8 @@ npm run build:ext
 npm run pack:ext
 ```
 
-- **Chrome / Edge**: open `chrome://extensions` (or `edge://extensions`), enable Developer Mode, and load unpacked `dist/extension-chrome/` (or upload `dist/difftruth-chrome-v0.1.0.zip`).
-- **Firefox**: open `about:debugging#/runtime/this-firefox` and load `dist/extension-firefox/manifest.json` (or `dist/difftruth-firefox-v0.1.0.zip`).
+- **Chrome / Edge**: open `chrome://extensions` (or `edge://extensions`), enable Developer Mode, and load unpacked `dist/extension-chrome/` (or upload `dist/difftruth-chrome-v0.1.1.zip`).
+- **Firefox**: open `about:debugging#/runtime/this-firefox` and load `dist/extension-firefox/manifest.json` (or `dist/difftruth-firefox-v0.1.1.zip`).
 - **On-page controls**: `[` (previous finding), `]` (next finding, never steals focus from inputs), `Flagged only` filter, and one-click `Copy Markdown` with exact `file:line` review evidence.
 
 ### CLI & Offline Audit Report
@@ -72,15 +72,17 @@ node ./bin/difftruth.mjs hook --mode claude-stop
 node ./bin/difftruth.mjs hook --mode git-pre-commit
 ```
 
-## Deterministic Ruleset (18 Rules)
+## Deterministic Ruleset (20 Rules)
 
 | Rule | Severity | Category | What It Catches |
 | --- | --- | --- | --- |
-| `DT001` | High | Test Tampering | Added `.skip(`, `xit(`, `xdescribe(`, `test.fixme(`, `@pytest.mark.skip`, `@pytest.mark.skipif(True, ...)`, `pytest.skip(`, `@unittest.skip`, `@unittest.skipIf(True, ...)`, `t.Skip*`, `#[ignore]` |
+| `DT001` | High | Test Tampering | Added `.skip(`, `.todo(`, `xit(`, `xdescribe(`, `xcontext(`, `test.fixme(`, `skipIf(true)`/`runIf(false)`, `node:test` `{ skip / todo }`, `@pytest.mark.skip`, `@pytest.mark.skipif(True, ...)`, non-strict `@pytest.mark.xfail`, `pytest.skip(`, `self.skipTest(`, `@unittest.skip*`, `t.Skip*`, `#[ignore]` |
 | `DT002` | High | Test Tampering | Added `.only(`, `fit(`, `fdescribe(` focused test markers |
 | `DT003` | High | Test Tampering | Deleted test files or net reduction in test cases across the diff (`removed > added`) |
 | `DT004` | High | Test Tampering | Commented-out assertions or net reduction in assertions across the diff (`removed > added`) |
 | `DT005` | High | Test Tampering | Assertion weakening (`toBe`/`toEqual` -> `toBeDefined`/`toBeTruthy`/`expect.anything()`/`expect.any()`) or tautological assertions (`expect(true).toBe(true)`, `assert True`, `assert_eq!(true, true)`) |
+| `DT006` | High | Test Tampering | Zeroed (`expect.assertions(0)`, `t.plan(0)`, `assert.expect(0)`), commented-out, or removed (`expect.hasAssertions()`, `expect.assertions(N)`) assertion-count contracts without replacement |
+| `DT007` | High | Test Tampering | Self-mocked subject under test (`vi.mock`/`jest.mock`/`vi.spyOn`/`@patch`/`monkeypatch`) returning constant truthy or no-op stubs without behavioral call checks or strict value assertions (excludes external I/O mocks and partial `importOriginal`/`requireActual` mocks) |
 | `DT101` | Medium | Gate Bypass | `@ts-ignore`, `@ts-nocheck`, unexplained `@ts-expect-error`, `as any` / `: any` |
 | `DT102` | Medium | Gate Bypass | `eslint-disable`, `biome-ignore`, `# noqa`, `# type: ignore`, `//nolint`, `#[allow(...)]` |
 | `DT103` | Medium | Gate Bypass | `istanbul ignore`, `c8 ignore`, `v8 ignore`, `pragma: no cover`, `tarpaulin::skip` |

@@ -1,6 +1,6 @@
 {
   "name": "difftruth",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-API-key, 100% local deterministic static-forensics X-Ray for GitHub PRs and git diffs: catches test tampering, gate bypasses, silent error swallowing, and hidden Unicode.",
   "type": "module",
   "license": "MIT",

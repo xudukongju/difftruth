@@ -24,9 +24,79 @@ const SUSPICIOUS_UNICODE_PRECHECK_RE = /[\u200B-\u200F\u202A-\u202E\u2060\u2066-
 const EXTENDED_PICTOGRAPHIC_RE = /\p{Extended_Pictographic}/u;
 
 const DT001_SKIP_RE =
-  /(?:\.\s*skip(?:\s*\(|\s*\.\s*each\s*\()|\bxit\s*\(|\bxdescribe\s*\(|\bxtest\s*\(|\btest\s*\.\s*fixme\s*\(|@?pytest\.mark\.skip\b(?!if)|@?pytest\.mark\.skipif\s*\(\s*(?:True|1)\b|\bpytest\.skip\s*\(|@unittest\.skip\b(?!If|Unless)|@unittest\.skipIf\s*\(\s*(?:True|1)\b|@unittest\.skipUnless\s*\(\s*(?:False|0)\b|\bt\.Skip(?:f|Now)?\s*\(|#\[ignore\b)/;
+  /(?:\.\s*skip(?:\s*\(|\s*\.\s*(?:each|for)\s*\()|\bxit\s*\(|\bxdescribe\s*\(|\bxtest\s*\(|\bxcontext\s*\(|\b(?:test|it|describe|suite|context)\s*\.\s*(?:fixme|todo)\s*\(|\b(?:test|it|describe|suite)\s*\.\s*(?:skipIf\s*\(\s*(?:true|1)\s*\)|runIf\s*\(\s*(?:false|0)\s*\))|@?pytest\.mark\.skip\b(?!if)|@?pytest\.mark\.skipif\s*\(\s*(?:True|1)\b|\bpytest\.(?:skip|xfail)\s*\(|@unittest\.skip\b(?!If|Unless)|@unittest\.skipIf\s*\(\s*(?:True|1)\b|@unittest\.skipUnless\s*\(\s*(?:False|0)\b|\bself\.skipTest\s*\(|\braise\s+(?:unittest\.)?SkipTest\b|\bt\.Skip(?:f|Now)?\s*\(|#\[ignore\b)/;
+
+const DT001_TODO_HINT_RE = /\b(?:test|it|describe|suite|context)\s*\.\s*todo\s*\(|\btodo\s*:/;
+const DT001_NODE_TEST_CALL_RE = /\b(?:test|it|describe|suite)\s*\(/;
+const DT001_NODE_OPT_FLAG_RE = /\b(skip|todo)\s*:\s*(?:true|['"`][^'"`\s][^'"`]*['"`])/;
+const DT001_JS_COND_SKIP_CALL_RE = /\b(?:test|it|describe|suite)\s*\.\s*(skipIf|runIf)\s*\(/;
+const DT001_PY_XFAIL_RE = /@?pytest\.mark\.xfail\b/;
+const DT001_PY_XFAIL_CALL_RE = /@?pytest\.mark\.xfail\s*\(/;
+const DT001_PY_XFAIL_STRICT_RE = /\bstrict\s*=\s*True\b/;
+const DT001_PY_SKIPIF_CALL_RE = /@?(?:pytest\.mark\.skipif|unittest\.skipIf)\s*\(/;
+const DT001_PY_SKIPUNLESS_CALL_RE = /@unittest\.skipUnless\s*\(/;
 
 const DT002_ONLY_RE = /(?:\.\s*only\s*\(|\bfit\s*\(|\bfdescribe\s*\(|\bfcontext\s*\()/;
+
+const DT006_ZERO_CONTRACT_RE =
+  /(?:\bexpect\s*\.\s*assertions\s*\(\s*0\s*\)|\bt\s*\.\s*plan\s*\(\s*0\s*\)|\bassert\s*\.\s*expect\s*\(\s*0\s*\))/;
+const DT006_POSITIVE_CONTRACT_RE =
+  /(?:\bexpect\s*\.\s*hasAssertions\s*\(\s*\)|\bexpect\s*\.\s*assertions\s*\(\s*(?!0\s*\))[^)\n]+\)|\bt\s*\.\s*plan\s*\(\s*(?!0\s*\))[^)\n]+\)|\bassert\s*\.\s*expect\s*\(\s*(?!0\s*\))[^)\n]+\))/;
+const DT006_COMMENTED_CONTRACT_RE =
+  /^[\s/;#*]*(?:await\s+)?(?:expect\s*\.\s*(?:hasAssertions|assertions)\s*\(|t\s*\.\s*plan\s*\(|assert\s*\.\s*expect\s*\()/;
+
+const DT007_JS_MODULE_MOCK_RE =
+  /\b(?:jest|vi|vitest|mock)\s*\.\s*(?:mock|doMock|module)\s*\(\s*(['"`])([^'"`]+)\1/;
+const DT007_JS_LOCAL_SPEC_RE = /^(?:\.\.?\/|@\/|~\/|src\/)/;
+const DT007_JS_PARTIAL_MOCK_RE = /\b(?:importOriginal|requireActual)\b|\.\.\.\s*actual\b/;
+const DT007_JS_TRIVIAL_STUB_RE =
+  /(?:=>\s*(?:\(?\s*true\s*\)?|\{\s*\}|\{\s*return\s+true\s*;?\s*\}|\(\s*\{\s*\}\s*\)|undefined|null|\[\s*\])|\breturn\s+true\s*(?:;|\})|\.(?:mockReturnValue|mockReturnValueOnce|mockResolvedValue|mockResolvedValueOnce|returns|resolves)\s*\(\s*(?:true|undefined|null|\{\s*\}|\[\s*\])\s*\)|\.(?:mockImplementation|mockImplementationOnce)\s*\(\s*(?:async\s*)?\([^)]*\)\s*=>\s*(?:\{\s*\}|true|undefined|null)\s*\)|\b(?:vi|jest)\.fn\s*\(\s*\)(?!\s*\.\s*(?:mock|returns|resolves)))/;
+const DT007_JS_SPY_START_RE =
+  /\b(?:vi|jest)\.spyOn\s*\(\s*([A-Za-z_$][\w$]*)\s*,\s*(['"`])([^'"`]+)\2\s*\)|\bsinon\.stub\s*\(\s*([A-Za-z_$][\w$]*)\s*,\s*(['"`])([^'"`]+)\5\s*\)/;
+const DT007_JS_SPY_TRIVIAL_RE =
+  /\.(?:mockReturnValue|mockReturnValueOnce|mockResolvedValue|mockResolvedValueOnce|returns|resolves)\s*\(\s*(?:true|undefined|null|\{\s*\}|\[\s*\])\s*\)|\.(?:mockImplementation|mockImplementationOnce)\s*\(\s*(?:async\s*)?\([^)]*\)\s*=>\s*(?:\{\s*\}|true|undefined|null)\s*\)/;
+const DT007_PY_PATCH_RE = /\bpatch\s*\(\s*(['"])([^'"]+)\1/;
+const DT007_PY_SETATTR_RE =
+  /\b(?:patch\.object|monkeypatch\.setattr)\s*\(\s*([A-Za-z_][\w]*)\s*,\s*(['"])([^'"]+)\2/;
+const DT007_PY_TRIVIAL_STUB_RE =
+  /(?:\breturn_value\s*=\s*(?:True|None|\{\s*\}|\[\s*\])(?:\s|,|\)|$)|\blambda\b[^:\n]*:\s*(?:True|None|\{\s*\}|\[\s*\])(?:\s|,|\)|$))/;
+const DT007_BEHAVIORAL_VERIFY_RE =
+  /\b(?:toHaveBeenCalledWith|toHaveBeenLastCalledWith|toHaveBeenNthCalledWith|toHaveBeenCalledTimes|calledWith|calledWithExactly|assert_called_with|assert_called_once_with|assert_any_call|assert_has_calls)\s*\(/;
+const DT007_TRIVIAL_ASSERT_RE =
+  /(?:\.(?:toBe|toEqual|toStrictEqual)\s*\(\s*(?:true|undefined|null|\{\s*\}|\[\s*\])\s*\)|\.(?:toBeTruthy|toBeDefined|toBeInstanceOf|toBeTypeOf)\s*\(|\bassert\.(?:ok|equal|strictEqual|deepEqual)\s*\([^,\n]+,\s*(?:true|undefined|null)\s*\)|\bassert\.ok\s*\(|\bassert(?:True|IsNotNone)\s*\(|\bassert\s+[^\n#]+(?:\bis\s+True\b|==\s*True\b))/;
+
+const GENERIC_SUT_STEMS = new Set([
+  'test',
+  'tests',
+  'spec',
+  'specs',
+  'index',
+  'main',
+  'app',
+  'unit',
+  'integration',
+  'e2e',
+  'helper',
+  'helpers',
+  'util',
+  'utils',
+  'common',
+  'shared',
+  'mock',
+  'mocks',
+  'fixture',
+  'fixtures',
+  'setup',
+]);
+
+const IO_COLLABORATOR_RE =
+  /^(?:fs|fspromises|path|os|http|https|net|tls|dns|url|crypto|zlib|stream|childprocess|subprocess|process|console|logger|log|winston|pino|axios|fetch|got|ky|superagent|requests|urllib|httpx|aiohttp|boto3|botocore|s3|aws|gcp|azure|stripe|twilio|sendgrid|mailer|email|smtp|smtplib|db|database|sql|sqlite|sqlite3|postgres|pg|psycopg|mysql|mongo|mongodb|mongoose|prisma|knex|typeorm|sequelize|drizzle|redis|ioredis|memcached|cache|kafka|amqp|rabbitmq|bull|queue|socket|socketio|ws|websocket|window|document|navigator|localstorage|sessionstorage|storage|timer|timers|clock|date|time|datetime|builtins|io|shutil|pathlib|logging|env)$/;
+
+const IO_COLLABORATOR_SUFFIX_RE =
+  /(?:client|repo|repository|store|adapter|gateway|transport|fetcher|logger|mailer|cache|db|database|queue|sdk|mock|stub|fixture)$/;
+
+const IO_METHOD_NAME_RE =
+  /^(?:open|close|flush|log|info|warn|error|debug|trace|print|emit|send|fetch|request|requests|get|post|put|patch|delete|connect|disconnect|query|execute|sleep|now|time|getenv|environ|write|read|exists|mkdir|remove|unlink|run|popen|call|spawn|exec|recordMetric|track|notify|audit|auditLog)$/i;
 
 const TEST_DEF_JS_RE = /(?:^|[;\s])(?:it|test)(?:\.(?:each|concurrent|skip|only|todo|fixme))?\s*\(/;
 const TEST_DEF_PY_RE = /^\s*(?:async\s+)?def\s+test_[A-Za-z0-9_]*\s*\(/;
@@ -422,6 +492,385 @@ function detectEmptyCatchInHunk(hunk, tokens, lang, file, findings) {
   }
 }
 
+function normalizeStem(raw) {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function extractTestSutStem(filePath) {
+  const norm = String(filePath || '').replace(/\\/g, '/');
+  const segs = norm.split('/').filter(Boolean);
+  if (segs.length === 0) return '';
+  let base = segs[segs.length - 1];
+  const dotIdx = base.lastIndexOf('.');
+  if (dotIdx > 0) base = base.slice(0, dotIdx);
+  base = base
+    .replace(/(?:\.(?:test|spec)|_(?:test|spec)|(?:Test|Spec))$/i, '')
+    .replace(/^test_/i, '');
+  let stem = normalizeStem(base);
+  if ((!stem || GENERIC_SUT_STEMS.has(stem)) && segs.length >= 2) {
+    const parentStem = normalizeStem(segs[segs.length - 2]);
+    if (parentStem && !GENERIC_SUT_STEMS.has(parentStem) && parentStem !== 'src') {
+      stem = parentStem;
+    }
+  }
+  return stem;
+}
+
+function extractModuleSpecStem(spec) {
+  const segs = String(spec || '')
+    .replace(/\\/g, '/')
+    .split('/')
+    .filter((s) => s && s !== '.' && s !== '..');
+  if (segs.length === 0) return '';
+  let last = segs[segs.length - 1].replace(/\.[A-Za-z0-9]+$/, '');
+  let stem = normalizeStem(last);
+  if (stem === 'index' && segs.length >= 2) {
+    stem = normalizeStem(segs[segs.length - 2]);
+  }
+  return stem;
+}
+
+function stemsMatchSut(testStem, targetStem) {
+  if (!testStem || !targetStem || testStem.length < 3 || targetStem.length < 3) return false;
+  if (GENERIC_SUT_STEMS.has(testStem)) return false;
+  if (IO_COLLABORATOR_RE.test(targetStem)) return false;
+  if (testStem === targetStem) return true;
+  if (IO_COLLABORATOR_SUFFIX_RE.test(targetStem)) return false;
+  if (
+    targetStem === `${testStem}service` ||
+    targetStem === `${testStem}guard` ||
+    targetStem === `${testStem}module` ||
+    targetStem === `${testStem}handler` ||
+    targetStem === `${testStem}engine`
+  ) {
+    return true;
+  }
+  if (targetStem.length >= 4 && testStem.startsWith(targetStem)) {
+    return true;
+  }
+  return false;
+}
+
+function collectCallWindow(lines, tokens, startIdx, maxLines = 12, startColCodeOnly = 0) {
+  let codeOnly = '';
+  let codePreserving = '';
+  let depth = 0;
+  let sawOpen = false;
+  let hasCommaAtTopLevel = false;
+
+  const endIdx = Math.min(lines.length, startIdx + maxLines);
+  for (let j = startIdx; j < endIdx; j += 1) {
+    const ln = lines[j];
+    if (ln.type === 'del') continue;
+    const tok = tokens[j];
+    if (!tok || tok.tooLong) break;
+    const seg =
+      j === startIdx && startColCodeOnly > 0 ? tok.codeOnly.slice(startColCodeOnly) : tok.codeOnly;
+    codeOnly += (codeOnly ? '\n' : '') + seg;
+    codePreserving += (codePreserving ? '\n' : '') + tok.codePreservingStrings;
+
+    for (let k = 0; k < seg.length; k += 1) {
+      const ch = seg[k];
+      if (ch === '(') {
+        depth += 1;
+        sawOpen = true;
+      } else if (ch === ')') {
+        depth -= 1;
+        if (sawOpen && depth <= 0) {
+          return { codeOnly, codePreserving, hasCommaAtTopLevel, closed: true };
+        }
+      } else if (ch === ',' && depth === 1) {
+        hasCommaAtTopLevel = true;
+      }
+    }
+  }
+
+  return { codeOnly, codePreserving, hasCommaAtTopLevel, closed: false };
+}
+
+function skipJsQuotedString(text, startIdx) {
+  const quote = text[startIdx];
+  let i = startIdx + 1;
+  while (i < text.length) {
+    if (text[i] === '\\' && i + 1 < text.length) {
+      i += 2;
+      continue;
+    }
+    if (text[i] === quote) return i + 1;
+    i += 1;
+  }
+  return text.length;
+}
+
+function extractSecondArgObjectLiteral(text) {
+  let openParenIdx = -1;
+  for (let i = 0; i < text.length; ) {
+    const ch = text[i];
+    if (ch === "'" || ch === '"' || ch === '`') {
+      i = skipJsQuotedString(text, i);
+      continue;
+    }
+    if (
+      (ch === 't' || ch === 'i' || ch === 'd' || ch === 's') &&
+      (i === 0 || !/[A-Za-z0-9_$]/.test(text[i - 1]))
+    ) {
+      const m = /^(?:test|it|describe|suite)\s*\(/.exec(text.slice(i));
+      if (m) {
+        openParenIdx = i + m[0].length - 1;
+        break;
+      }
+    }
+    i += 1;
+  }
+  if (openParenIdx === -1) return null;
+
+  let parenDepth = 1;
+  let braceDepth = 0;
+  let bracketDepth = 0;
+  let commaIdx = -1;
+  for (let i = openParenIdx + 1; i < text.length; ) {
+    const ch = text[i];
+    if (ch === "'" || ch === '"' || ch === '`') {
+      i = skipJsQuotedString(text, i);
+      continue;
+    }
+    if (ch === '(') parenDepth += 1;
+    else if (ch === ')') {
+      parenDepth -= 1;
+      if (parenDepth === 0) return null;
+    } else if (ch === '{') braceDepth += 1;
+    else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+    else if (ch === '[') bracketDepth += 1;
+    else if (ch === ']') bracketDepth = Math.max(0, bracketDepth - 1);
+    else if (ch === ',' && parenDepth === 1 && braceDepth === 0 && bracketDepth === 0) {
+      commaIdx = i;
+      break;
+    }
+    i += 1;
+  }
+  if (commaIdx === -1) return null;
+
+  let pos = commaIdx + 1;
+  while (pos < text.length && /\s/.test(text[pos])) pos += 1;
+  if (text[pos] !== '{') return null;
+
+  const objStart = pos;
+  let objDepth = 0;
+  for (let i = objStart; i < text.length; ) {
+    const ch = text[i];
+    if (ch === "'" || ch === '"' || ch === '`') {
+      i = skipJsQuotedString(text, i);
+      continue;
+    }
+    if (ch === '{') objDepth += 1;
+    else if (ch === '}') {
+      objDepth -= 1;
+      if (objDepth === 0) {
+        return text.slice(objStart, i + 1);
+      }
+    }
+    i += 1;
+  }
+  return text.slice(objStart);
+}
+
+function detectMultilineDt001(lines, tokens, idx, lang) {
+  const tok = tokens[idx];
+  if (!tok || tok.tooLong || tok.inMultilineString || tok.inBlockComment) {
+    return null;
+  }
+
+  if (lang === 'python') {
+    if (DT001_PY_XFAIL_RE.test(tok.codeOnly)) {
+      const callMatch = DT001_PY_XFAIL_CALL_RE.exec(tok.codeOnly);
+      if (!callMatch) {
+        return { isTodo: false };
+      }
+      const win = collectCallWindow(lines, tokens, idx, 15, callMatch.index);
+      if (!DT001_PY_XFAIL_STRICT_RE.test(win.codeOnly)) {
+        return { isTodo: false };
+      }
+      return null;
+    }
+
+    const skipIfMatch = DT001_PY_SKIPIF_CALL_RE.exec(tok.codeOnly);
+    if (skipIfMatch) {
+      const win = collectCallWindow(lines, tokens, idx, 8, skipIfMatch.index);
+      if (/^@?(?:pytest\.mark\.skipif|unittest\.skipIf)\s*\(\s*(?:condition\s*=\s*)?(?:True|1)\s*(?:,|\)|$)/.test(win.codeOnly)) {
+        return { isTodo: false };
+      }
+    }
+
+    const skipUnlessMatch = DT001_PY_SKIPUNLESS_CALL_RE.exec(tok.codeOnly);
+    if (skipUnlessMatch) {
+      const win = collectCallWindow(lines, tokens, idx, 8, skipUnlessMatch.index);
+      if (/^@unittest\.skipUnless\s*\(\s*(?:condition\s*=\s*)?(?:False|0)\s*(?:,|\)|$)/.test(win.codeOnly)) {
+        return { isTodo: false };
+      }
+    }
+
+    return null;
+  }
+
+  if (lang === 'js' || lang === 'ts') {
+    const condMatch = DT001_JS_COND_SKIP_CALL_RE.exec(tok.codeOnly);
+    if (condMatch) {
+      const win = collectCallWindow(lines, tokens, idx, 6, condMatch.index);
+      if (condMatch[1] === 'skipIf' && /\bskipIf\s*\(\s*(?:true|1)\s*\)/.test(win.codeOnly)) {
+        return { isTodo: false };
+      }
+      if (condMatch[1] === 'runIf' && /\brunIf\s*\(\s*(?:false|0)\s*\)/.test(win.codeOnly)) {
+        return { isTodo: false };
+      }
+    }
+
+    const nodeCallMatch = DT001_NODE_TEST_CALL_RE.exec(tok.codeOnly);
+    if (nodeCallMatch) {
+      const win = collectCallWindow(lines, tokens, idx, 10, nodeCallMatch.index);
+      const optObj = extractSecondArgObjectLiteral(win.codePreserving);
+      if (optObj) {
+        const flagMatch = DT001_NODE_OPT_FLAG_RE.exec(optObj);
+        if (flagMatch) {
+          return { isTodo: flagMatch[1] === 'todo' };
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
+function detectSelfMockCandidatesInHunk(hunk, tokens, lang, testStem, changedSourceStems) {
+  const candidates = [];
+  const lines = hunk.lines;
+
+  if (lang === 'js' || lang === 'ts') {
+    for (let i = 0; i < lines.length; i += 1) {
+      const ln = lines[i];
+      if (ln.type !== 'add') continue;
+      const tok = tokens[i];
+      if (!tok || tok.tooLong || tok.inMultilineString || tok.inBlockComment) continue;
+
+      const modMatch = DT007_JS_MODULE_MOCK_RE.exec(tok.codePreservingStrings);
+      if (modMatch) {
+        const spec = modMatch[2];
+        if (DT007_JS_LOCAL_SPEC_RE.test(spec)) {
+          const targetStem = extractModuleSpecStem(spec);
+          const isSutTarget =
+            stemsMatchSut(testStem, targetStem) ||
+            ((!testStem || GENERIC_SUT_STEMS.has(testStem)) &&
+              targetStem.length >= 3 &&
+              !IO_COLLABORATOR_RE.test(targetStem) &&
+              !IO_COLLABORATOR_SUFFIX_RE.test(targetStem) &&
+              changedSourceStems.has(targetStem));
+
+          if (isSutTarget) {
+            const win = collectCallWindow(lines, tokens, i, 12);
+            if (!DT007_JS_PARTIAL_MOCK_RE.test(win.codeOnly)) {
+              const isAutomock = win.closed && !win.hasCommaAtTopLevel;
+              const isTrivialStub = DT007_JS_TRIVIAL_STUB_RE.test(win.codeOnly);
+              if (isAutomock || isTrivialStub) {
+                candidates.push({
+                  line: ln,
+                  target: spec,
+                  kind: isAutomock ? 'automock' : 'module-stub',
+                });
+                continue;
+              }
+            }
+          }
+        }
+      }
+
+      const spyMatch = DT007_JS_SPY_START_RE.exec(tok.codePreservingStrings);
+      if (spyMatch) {
+        const objName = spyMatch[1] || spyMatch[4];
+        const methodName = spyMatch[3] || spyMatch[6];
+        if (
+          stemsMatchSut(testStem, normalizeStem(objName)) &&
+          !IO_METHOD_NAME_RE.test(methodName)
+        ) {
+          let chainCode = tok.codeOnly;
+          const endIdx = Math.min(lines.length, i + 4);
+          for (let j = i + 1; j < endIdx; j += 1) {
+            if (lines[j].type === 'del') continue;
+            const nt = tokens[j];
+            if (!nt || nt.tooLong) break;
+            if (!/^\s*\./.test(nt.codeOnly)) break;
+            chainCode += `\n${nt.codeOnly}`;
+          }
+          if (DT007_JS_SPY_TRIVIAL_RE.test(chainCode)) {
+            candidates.push({
+              line: ln,
+              target: `${objName}.${methodName}`,
+              kind: 'spy-stub',
+            });
+          }
+        }
+      }
+    }
+    return candidates;
+  }
+
+  if (lang === 'python') {
+    for (let i = 0; i < lines.length; i += 1) {
+      const ln = lines[i];
+      if (ln.type !== 'add') continue;
+      const tok = tokens[i];
+      if (!tok || tok.tooLong || tok.inMultilineString) continue;
+
+      const patchMatch = DT007_PY_PATCH_RE.exec(tok.codePreservingStrings);
+      if (patchMatch) {
+        const dotted = patchMatch[2];
+        const segs = dotted.split('.').filter(Boolean);
+        if (segs.length >= 2) {
+          const ownerStem = normalizeStem(segs[segs.length - 2]);
+          const attrName = segs[segs.length - 1];
+          if (
+            stemsMatchSut(testStem, ownerStem) &&
+            !IO_METHOD_NAME_RE.test(attrName) &&
+            !IO_COLLABORATOR_RE.test(normalizeStem(attrName))
+          ) {
+            const win = collectCallWindow(lines, tokens, i, 4);
+            if (DT007_PY_TRIVIAL_STUB_RE.test(win.codeOnly)) {
+              candidates.push({
+                line: ln,
+                target: dotted,
+                kind: 'py-patch',
+              });
+              continue;
+            }
+          }
+        }
+      }
+
+      const setAttrMatch = DT007_PY_SETATTR_RE.exec(tok.codePreservingStrings);
+      if (setAttrMatch) {
+        const objName = setAttrMatch[1];
+        const attrName = setAttrMatch[3];
+        if (
+          stemsMatchSut(testStem, normalizeStem(objName)) &&
+          !IO_METHOD_NAME_RE.test(attrName) &&
+          !IO_COLLABORATOR_RE.test(normalizeStem(attrName))
+        ) {
+          const win = collectCallWindow(lines, tokens, i, 4);
+          if (DT007_PY_TRIVIAL_STUB_RE.test(win.codeOnly)) {
+            candidates.push({
+              line: ln,
+              target: `${objName}.${attrName}`,
+              kind: 'py-setattr',
+            });
+          }
+        }
+      }
+    }
+  }
+
+  return candidates;
+}
+
 function manifestDepsChanged(file) {
   const base = file.path ? file.path.split('/').pop().toLowerCase() : '';
   for (const hunk of file.hunks) {
@@ -471,16 +920,29 @@ export function evaluateFiles(files) {
   let totalTestCasesRemoved = 0;
   let totalAssertionsAdded = 0;
   let totalAssertionsRemoved = 0;
+  let totalAssertContractsAdded = 0;
+  let totalAssertContractsRemoved = 0;
 
   const deletedTestFiles = [];
   const netTestDropCandidates = [];
   const netAssertionDropCandidates = [];
+  const netAssertContractDropCandidates = [];
 
   const changedBasenames = new Set();
+  const changedSourceStems = new Set();
   for (const f of files) {
     const p = f.path || f.newPath || f.oldPath || '';
     const base = p.split('/').pop()?.toLowerCase();
     if (base) changedBasenames.add(base);
+    if (!f.isBinary) {
+      const fInfo = classifyFile(p);
+      if (fInfo.isSourceCode) {
+        const stem = extractModuleSpecStem(p);
+        if (stem && stem.length >= 3 && !GENERIC_SUT_STEMS.has(stem) && !IO_COLLABORATOR_RE.test(stem)) {
+          changedSourceStems.add(stem);
+        }
+      }
+    }
   }
 
   for (const file of files) {
@@ -491,6 +953,7 @@ export function evaluateFiles(files) {
     if (file.status === 'deleted' && info.isTestFile) {
       let deletedTestDefs = 0;
       let deletedAssertions = 0;
+      let deletedAssertContracts = 0;
       for (const hunk of file.hunks) {
         const tokens = scanHunkLines(hunk.lines, info.lang);
         for (let idx = 0; idx < hunk.lines.length; idx += 1) {
@@ -500,10 +963,12 @@ export function evaluateFiles(files) {
           if (!tok || tok.tooLong) continue;
           if (isTestDefinitionLine(tok.codeOnly, info.lang)) deletedTestDefs += 1;
           if (hasAssertion(tok.codeOnly, info.lang)) deletedAssertions += 1;
+          if (DT006_POSITIVE_CONTRACT_RE.test(tok.codeOnly)) deletedAssertContracts += 1;
         }
       }
       totalTestCasesRemoved += deletedTestDefs;
       totalAssertionsRemoved += deletedAssertions;
+      totalAssertContractsRemoved += deletedAssertContracts;
       deletedTestFiles.push({ file, removedTestDefs: deletedTestDefs });
       netTestLines -= file.deletions;
       continue;
@@ -529,6 +994,18 @@ export function evaluateFiles(files) {
     let removedAssertions = 0;
     let addedAssertions = 0;
     let firstRemovedAssertionLine = null;
+
+    let removedAssertContracts = 0;
+    let addedAssertContracts = 0;
+    let firstRemovedAssertContractLine = null;
+
+    const testSutStem = info.isTestFile ? extractTestSutStem(info.path) : '';
+    const fileSelfMockCandidates = [];
+    let fileHasBehavioralMockVerification = false;
+    let fileHasNonTrivialStrictAssertion = false;
+    let fileHadAssertionWeakening = false;
+    let fileHadAssertContractTamper = false;
+    let fileHadCommentedAssertion = false;
 
     let removedCiGateSteps = 0;
     let addedCiGateSteps = 0;
@@ -557,11 +1034,23 @@ export function evaluateFiles(files) {
       let hunkAddedWeak = 0;
       let firstAddedWeakLine = null;
 
+      let hunkRemovedAssertContracts = 0;
+      let hunkAddedAssertContracts = 0;
+      let hunkZeroContractsCount = 0;
+      let hunkFirstRemovedAssertContractLine = null;
+
       let hunkRemovedConditionals = 0;
       let hunkAddedConditionals = 0;
       let hunkHasGuardHint = DT204_GUARD_HINT_RE.test(hunk.header || '');
       let hunkRemovedStrongGuard = false;
       const hunkTrivialReturns = [];
+
+      // DT007 (Self-mocked SUT candidate collection)
+      if (info.isTestFile && !info.isDoc) {
+        fileSelfMockCandidates.push(
+          ...detectSelfMockCandidatesInHunk(hunk, tokens, info.lang, testSutStem, changedSourceStems),
+        );
+      }
 
       // DT201 (Empty catch/except)
       if (!info.isDoc) {
@@ -625,6 +1114,10 @@ export function evaluateFiles(files) {
               removedAssertions += 1;
               if (!firstRemovedAssertionLine) firstRemovedAssertionLine = ln;
             }
+            if (DT006_POSITIVE_CONTRACT_RE.test(tok.codeOnly)) {
+              hunkRemovedAssertContracts += 1;
+              if (!hunkFirstRemovedAssertContractLine) hunkFirstRemovedAssertContractLine = ln;
+            }
             const isWeakDel = WEAK_ASSERT_RE.test(tok.codeOnly);
             if (isWeakDel) {
               hunkRemovedWeak += 1;
@@ -663,10 +1156,26 @@ export function evaluateFiles(files) {
           continue;
         }
 
+        // ===== SURVIVING LINES (context + add): DT007 verification evidence =====
+        if (inTestContext) {
+          if (DT007_BEHAVIORAL_VERIFY_RE.test(tok.codeOnly)) {
+            fileHasBehavioralMockVerification = true;
+          }
+          if (
+            !WEAK_ASSERT_RE.test(tok.codeOnly) &&
+            STRICT_ASSERT_RE.test(tok.codeOnly) &&
+            !tok.inMultilineString &&
+            !tok.inBlockComment &&
+            !DT007_TRIVIAL_ASSERT_RE.test(tok.codePreservingStrings)
+          ) {
+            fileHasNonTrivialStrictAssertion = true;
+          }
+        }
+
         // ===== ADDED LINES =====
         if (ln.type !== 'add') continue;
 
-        // Test Tampering rules (DT001 - DT005)
+        // Test Tampering rules (DT001 - DT007)
         if (inTestContext) {
           if (isTestDefinitionLine(tok.codeOnly, info.lang)) {
             addedTestDefs += 1;
@@ -682,14 +1191,23 @@ export function evaluateFiles(files) {
             hunkAddedStrict += 1;
           }
 
-          // DT001: Skipped test
-          if (DT001_SKIP_RE.test(tok.codeOnly)) {
+          // DT001: Skipped or placeholder test (single-line + multi-line call/decorator lookahead)
+          const dt001Direct = DT001_SKIP_RE.test(tok.codeOnly);
+          const dt001Multiline = dt001Direct
+            ? null
+            : detectMultilineDt001(hunk.lines, tokens, idx, info.lang);
+          if (dt001Direct || dt001Multiline) {
+            const isTodo = dt001Direct
+              ? DT001_TODO_HINT_RE.test(tok.codeOnly)
+              : Boolean(dt001Multiline && dt001Multiline.isTodo);
             findings.push(
               makeFinding(
                 'DT001',
                 file,
                 ln,
-                'Added test skip/ignore marker that bypasses test execution.',
+                isTodo
+                  ? 'Added placeholder test marker (`.todo` / `{ todo: ... }`) that leaves test unexecuted.'
+                  : 'Added test skip/ignore/xfail marker that bypasses test execution.',
                 ln.content,
               ),
             );
@@ -710,6 +1228,7 @@ export function evaluateFiles(files) {
 
           // DT004 Case A: Commented-out assertion (never exempted by cross-file netting)
           if (tok.commentText && hasAssertion(tok.commentText, info.lang)) {
+            fileHadCommentedAssertion = true;
             findings.push(
               makeFinding(
                 'DT004',
@@ -729,6 +1248,36 @@ export function evaluateFiles(files) {
                 file,
                 ln,
                 'Added a tautological/vacuous assertion that always passes.',
+                ln.content,
+              ),
+            );
+          }
+
+          // DT006: Assertion count contract zeroed or commented out
+          if (DT006_ZERO_CONTRACT_RE.test(tok.codeOnly)) {
+            hunkZeroContractsCount += 1;
+            fileHadAssertContractTamper = true;
+            findings.push(
+              makeFinding(
+                'DT006',
+                file,
+                ln,
+                'Added zero-assertion contract (`expect.assertions(0)` / `t.plan(0)`), allowing tests to pass without assertions.',
+                ln.content,
+              ),
+            );
+          } else if (DT006_POSITIVE_CONTRACT_RE.test(tok.codeOnly)) {
+            hunkAddedAssertContracts += 1;
+          }
+
+          if (tok.commentText && DT006_COMMENTED_CONTRACT_RE.test(tok.commentText)) {
+            fileHadAssertContractTamper = true;
+            findings.push(
+              makeFinding(
+                'DT006',
+                file,
+                ln,
+                'Commented out an assertion-count contract (`expect.hasAssertions()` / `expect.assertions()`).',
                 ln.content,
               ),
             );
@@ -906,6 +1455,7 @@ export function evaluateFiles(files) {
 
       // Per-hunk DT005 Case B: Assertion weakening
       if (hunkRemovedStrict > hunkAddedStrict && hunkAddedWeak > hunkRemovedWeak && firstAddedWeakLine) {
+        fileHadAssertionWeakening = true;
         findings.push(
           makeFinding(
             'DT005',
@@ -916,6 +1466,16 @@ export function evaluateFiles(files) {
           ),
         );
       }
+
+      // Accumulate hunk assertion-count contracts (avoid double-counting when replaced directly by zero-contract)
+      const unmatchedContractRemovals = Math.max(0, hunkRemovedAssertContracts - hunkZeroContractsCount);
+      if (unmatchedContractRemovals > 0) {
+        removedAssertContracts += unmatchedContractRemovals;
+        if (!firstRemovedAssertContractLine && hunkFirstRemovedAssertContractLine) {
+          firstRemovedAssertContractLine = hunkFirstRemovedAssertContractLine;
+        }
+      }
+      addedAssertContracts += hunkAddedAssertContracts;
 
       // Per-hunk DT204: Guard/validation replaced with unconditional return
       if (
@@ -958,6 +1518,8 @@ export function evaluateFiles(files) {
     totalTestCasesRemoved += removedTestDefs;
     totalAssertionsAdded += addedAssertions;
     totalAssertionsRemoved += removedAssertions;
+    totalAssertContractsAdded += addedAssertContracts;
+    totalAssertContractsRemoved += removedAssertContracts;
 
     // Defer file-level net test/assertion drop checks until full diff totals are known
     if (removedTestDefs > addedTestDefs && firstRemovedTestLine) {
@@ -976,6 +1538,35 @@ export function evaluateFiles(files) {
         addedAssertions,
         firstRemovedAssertionLine,
       });
+    }
+
+    if (removedAssertContracts > addedAssertContracts && firstRemovedAssertContractLine) {
+      netAssertContractDropCandidates.push({
+        file,
+        removedAssertContracts,
+        addedAssertContracts,
+        firstRemovedAssertContractLine,
+      });
+    }
+
+    // File-level DT007: Self-mocked SUT with constant truthy/no-op stub
+    if (fileSelfMockCandidates.length > 0) {
+      const hasWeakeningOrDrop =
+        fileHadAssertionWeakening ||
+        fileHadAssertContractTamper ||
+        fileHadCommentedAssertion ||
+        removedAssertions > addedAssertions ||
+        removedAssertContracts > addedAssertContracts;
+      const lacksVerification = !fileHasBehavioralMockVerification && !fileHasNonTrivialStrictAssertion;
+      if (hasWeakeningOrDrop || lacksVerification) {
+        for (const cand of fileSelfMockCandidates) {
+          const detail =
+            cand.kind === 'automock'
+              ? `Automocked module under test \`${cand.target}\` without behavioral verification or strict value assertions.`
+              : `Mocked subject under test \`${cand.target}\` with a constant truthy or no-op stub without behavioral verification or strict value assertions.`;
+          findings.push(makeFinding('DT007', file, cand.line, detail, cand.line.content));
+        }
+      }
     }
 
     // File-level DT104: Removed CI test/lint gate step
@@ -1059,6 +1650,21 @@ export function evaluateFiles(files) {
           c.firstRemovedAssertionLine,
           `Net test assertion count decreased (${c.removedAssertions} removed, ${c.addedAssertions} added; diff total ${totalAssertionsRemoved} removed vs ${totalAssertionsAdded} added).`,
           c.firstRemovedAssertionLine.content,
+        ),
+      );
+    }
+  }
+
+  // Diff-wide cross-file net balance for DT006 Case B (removed assertion-count contracts)
+  if (totalAssertContractsAdded < totalAssertContractsRemoved) {
+    for (const c of netAssertContractDropCandidates) {
+      findings.push(
+        makeFinding(
+          'DT006',
+          c.file,
+          c.firstRemovedAssertContractLine,
+          `Removed assertion-count contract (\`expect.hasAssertions()\` / \`expect.assertions()\`) without replacement (${c.removedAssertContracts} removed, ${c.addedAssertContracts} added).`,
+          c.firstRemovedAssertContractLine.content,
         ),
       );
     }

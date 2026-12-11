@@ -2,7 +2,7 @@
   'use strict';
 
   const CATEGORIES = [
-    { name: 'Test Tampering', count: 'DT001-005' },
+    { name: 'Test Tampering', count: 'DT001-007' },
     { name: 'Gate Bypass', count: 'DT101-105' },
     { name: 'Silent Degradation', count: 'DT201-204' },
     { name: 'Diff Hygiene', count: 'DT301-304' },

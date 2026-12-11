@@ -14,16 +14,56 @@ describe('Extension build, manifest least-privilege, PNG icons, and ZIP packagin
     buildExtensions();
     const { chromeZip, firefoxZip } = packExtensions();
 
+    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+    const baseManifest = JSON.parse(
+      readFileSync(join(ROOT, 'src/extension/manifest.base.json'), 'utf8'),
+    );
+
     const chromeDir = join(ROOT, 'dist/extension-chrome');
     const firefoxDir = join(ROOT, 'dist/extension-firefox');
 
     const chromeManifest = JSON.parse(readFileSync(join(chromeDir, 'manifest.json'), 'utf8'));
     const firefoxManifest = JSON.parse(readFileSync(join(firefoxDir, 'manifest.json'), 'utf8'));
 
+    // Store manifest validity, version sync, and <=132 char Chrome/Edge description limit
+    for (const [label, manifest, outDir] of [
+      ['base', baseManifest, null],
+      ['chrome', chromeManifest, chromeDir],
+      ['firefox', firefoxManifest, firefoxDir],
+    ]) {
+      assert.equal(manifest.manifest_version, 3, `${label} manifest must be MV3`);
+      assert.equal(manifest.version, pkg.version, `${label} manifest version must match package.json`);
+      assert.equal(typeof manifest.name, 'string', `${label} manifest name must be a string`);
+      assert.ok(manifest.name.trim().length > 0, `${label} manifest name must be non-empty`);
+      assert.equal(typeof manifest.description, 'string', `${label} manifest description must be a string`);
+      assert.ok(manifest.description.trim().length > 0, `${label} manifest description must be non-empty`);
+      assert.ok(
+        manifest.description.length <= 132,
+        `${label} manifest description (${manifest.description.length} chars) exceeds 132-char store limit`,
+      );
+      if (outDir) {
+        assert.ok(existsSync(join(outDir, manifest.action.default_popup)), `${label} popup missing`);
+        for (const iconPath of Object.values(manifest.icons)) {
+          assert.ok(existsSync(join(outDir, iconPath)), `${label} icon ${iconPath} missing`);
+        }
+        assert.ok(
+          Array.isArray(manifest.content_scripts[0].js) && manifest.content_scripts[0].js.length > 0,
+          `${label} content_scripts.js must be non-empty`,
+        );
+        for (const scriptPath of manifest.content_scripts[0].js) {
+          assert.ok(existsSync(join(outDir, scriptPath)), `${label} content script ${scriptPath} missing`);
+        }
+        for (const cssPath of manifest.content_scripts[0].css || []) {
+          assert.ok(existsSync(join(outDir, cssPath)), `${label} content css ${cssPath} missing`);
+        }
+      }
+    }
+
     // Strict least-privilege checks
-    assert.equal(chromeManifest.manifest_version, 3);
     assert.equal(chromeManifest.permissions, undefined);
     assert.equal(chromeManifest.host_permissions, undefined);
+    assert.equal(firefoxManifest.permissions, undefined);
+    assert.equal(firefoxManifest.host_permissions, undefined);
     assert.deepEqual(chromeManifest.content_scripts[0].matches, [
       'https://github.com/*/*/pull/*',
       'https://github.com/*/*/commit/*',

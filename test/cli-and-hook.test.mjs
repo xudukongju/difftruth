@@ -130,9 +130,12 @@ describe('CLI security, formats, ignore globs, and hook modes', () => {
 
   it('bin/difftruth.mjs runs cleanly via child process for --version and rules', () => {
     const ver = execFileSync('node', [BIN, '--version'], { encoding: 'utf8' }).trim();
-    assert.equal(ver, '0.1.0');
+    assert.equal(ver, '0.1.1');
     const rulesOut = execFileSync('node', [BIN, 'rules'], { encoding: 'utf8' });
+    assert.match(rulesOut, /20 Deterministic Rules/);
     assert.match(rulesOut, /DT001/);
+    assert.match(rulesOut, /DT006/);
+    assert.match(rulesOut, /DT007/);
     assert.match(rulesOut, /DT304/);
   });
 });

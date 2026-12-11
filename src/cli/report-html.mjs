@@ -1,4 +1,4 @@
-import { CATEGORY_LABELS, DIFFTRUTH_VERSION } from '../core/constants.mjs';
+import { CATEGORY_LABELS, DIFFTRUTH_VERSION, RULES_CATALOG } from '../core/constants.mjs';
 import { redactReport, redactText } from './redact.mjs';
 
 function escapeHtml(value) {
@@ -55,7 +55,7 @@ export function generateHtmlReport(report, options = {}) {
     findings.length === 0
       ? `    <div class="empty-state">
       <p class="empty-title">No integrity anomalies detected</p>
-      <p class="empty-sub">Scanned ${summary.filesScanned} file(s) across 18 deterministic static-forensics rules.</p>
+      <p class="empty-sub">Scanned ${summary.filesScanned} file(s) across ${Object.keys(RULES_CATALOG).length} deterministic static-forensics rules.</p>
     </div>`
       : findings
           .map((f, idx) => {

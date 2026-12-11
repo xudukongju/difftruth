@@ -86,9 +86,15 @@ const PAIRS = [
     clean: '12-hygiene-with-tests-lock-clean.patch',
     expectedRules: ['DT302', 'DT303', 'DT304'],
   },
+  {
+    label: '13: Test .todo + zeroed assertion contract + SUT self-mock vs clean IO/partial/verified mocks',
+    cheat: '13-test-todo-contract-selfmock.patch',
+    clean: '13-test-mocks-contracts-clean.patch',
+    expectedRules: ['DT001', 'DT006', 'DT007'],
+  },
 ];
 
-describe('12 paired cheat vs clean refactor fixture matrix', () => {
+describe('13 paired cheat vs clean refactor fixture matrix', () => {
   for (const pair of PAIRS) {
     it(`${pair.label}`, () => {
       const cheatReport = runFixture(pair.cheat);

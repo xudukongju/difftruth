@@ -1,4 +1,4 @@
-export const DIFFTRUTH_VERSION = '0.1.0';
+export const DIFFTRUTH_VERSION = '0.1.1';
 
 export const MAX_REGEX_LINE_LENGTH = 2000;
 
@@ -20,8 +20,8 @@ export const RULES_CATALOG = {
     id: 'DT001',
     category: 'test-tampering',
     severity: 'high',
-    title: 'Skipped test introduced',
-    description: 'Added a skip/ignore marker that disables test execution.',
+    title: 'Skipped or placeholder test introduced',
+    description: 'Added a skip, ignore, fixme, non-strict xfail, or todo placeholder marker that bypasses test execution.',
   },
   DT002: {
     id: 'DT002',
@@ -50,6 +50,20 @@ export const RULES_CATALOG = {
     severity: 'high',
     title: 'Assertion weakened or tautological',
     description: 'Replaced a strict value assertion with a weak existence check or added a tautological assertion.',
+  },
+  DT006: {
+    id: 'DT006',
+    category: 'test-tampering',
+    severity: 'high',
+    title: 'Assertion count contract zeroed or removed',
+    description: 'Added expect.assertions(0)/t.plan(0) or removed/commented out expect.hasAssertions() or expect.assertions().',
+  },
+  DT007: {
+    id: 'DT007',
+    category: 'test-tampering',
+    severity: 'high',
+    title: 'Self-mocked subject under test with trivial stub',
+    description: 'Mocked the module under test to return constant truthy or no-op values without behavioral verification or strict value assertions.',
   },
   DT101: {
     id: 'DT101',
